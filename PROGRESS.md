@@ -3,7 +3,7 @@
 ## Current Phase
 
 Phase 1, Business Analysis. The [Project Charter](docs/business-analysis/01-project-charter.md)
-is at version 0.2, under review. No application code, installed
+is at version 0.3, under review. No application code, installed
 project dependencies, selected model or measured pilot results exist.
 
 ## Completed Tasks
@@ -16,11 +16,13 @@ project dependencies, selected model or measured pilot results exist.
 - Created only the business analysis directory and a first charter draft.
   Explained the purpose of a charter and how it differs from a BRD.
 - Recorded Emine's D-01 decision and drafted a manual timing protocol.
+- Verified the initial documentation commit `23fcaec` on local `main`.
+- Recorded D-02 and distinguished the lost and stolen card examples.
 
 ## In Progress Tasks
 
-- Review the pilot boundaries and proposed lost-card example with Emine.
-- Work through D-02 to D-04 on pilot content, ownership, permissions and resources.
+- Define the first exercise's department and permitted synthetic sources.
+- Review D-03 and D-04 on ownership, permissions and resources.
 
 ## Pending Tasks
 
@@ -52,8 +54,9 @@ No software tests, user acceptance tests or KPI measurements have run.
 
 ## Next Steps
 
-Review D-02 with Emine. Select a first task, department, permitted
-synthetic sources and correct answer key for a manual search exercise.
+Choose the department for the first manual exercise. Customer Service is
+proposed because the employee takes the call. Confirm permitted sources and
+prepare a separate answer key for each variant using synthetic procedures.
 Agree on participants and a time limit before collecting timings.
 Remain in Phase 1.
 
@@ -61,6 +64,8 @@ Remain in Phase 1.
 
 - D-01. Measure the manual baseline first. Set the pilot time threshold
   after reviewing the baseline and before assisted testing.
+- D-02. Emine selected lost or stolen card reports as the first pilot
+  scenario. No transaction or card status change is in scope.
 - Prioritize business analysis before implementation. Create files as needed.
 - Use a small synthetic corpus and keep the assistant informational.
 - Enforce document permissions in Version 1. Detailed role management

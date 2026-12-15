@@ -43,9 +43,11 @@ All figures are fictional planning inputs. No pilot or benchmark has run.
 | Pilot | 50 employees across Customer Service and Operations |
 | Initial content | A small set of synthetic Turkish procedures |
 
-Candidate topics include lost cards, account opening documents, late card
-delivery, mobile password recovery, pending transfers, duplicate payments,
-phone number changes and complaint tracking. Pilot topics are still open.
+The first pilot scenario is a lost or stolen card report (D-02). Verify
+each variant against the applicable synthetic source. The first exercise's
+department and permitted sources remain open. Other candidate topics include
+account opening documents, late card delivery, mobile password recovery,
+pending transfers, duplicate payments, phone number changes and complaint tracking.
 Never use real customer information or confidential banking material.
 
 | Proposed indicator | Target | Actual |

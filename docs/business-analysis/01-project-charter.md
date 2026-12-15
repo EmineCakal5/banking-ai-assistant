@@ -1,6 +1,6 @@
 # NovaBank | Banking Knowledge Assistant
 
-**Project Charter · Version 0.2 · Draft for discussion**
+**Project Charter · Version 0.3 · Draft for discussion**
 
 | Item | Proposal |
 | --- | --- |
@@ -12,7 +12,7 @@
 
 ## 1. Business problem
 
-A caller reports a lost card. While the caller waits, an employee must locate
+A caller reports a lost or stolen card. While the caller waits, an employee must locate
 the applicable procedure, confirm that it is current and find the section
 that applies. A quick search can still leave the employee uncertain about
 which instruction to follow. Consulting a colleague may prolong the call.
@@ -35,15 +35,27 @@ benefits that would require separate evidence.
 | Included | Excluded |
 | --- | --- |
 | Turkish questions from employees in the two pilot departments | A public customer chatbot or bank-wide rollout |
-| A small set of synthetic Turkish procedures, with lost cards proposed as the first case | Importing all 1,200 procedures or using confidential or real customer data |
+| A small set of synthetic Turkish procedures, starting with lost or stolen card reports | Importing all 1,200 procedures or using confidential or real customer data |
 | Guidance supported by current, permitted sources, with title, ID, section and version | Blocking cards, moving funds, opening accounts, approving credit or updating records |
 | Clarification, an explicit lack of evidence or a source-supported referral when needed | Guessing missing steps, exposing restricted content or authorizing access through a language model |
 | Employee feedback and aggregate measures of time and answer quality | Autonomous agents and advanced role administration |
 
-**Example of a useful outcome.** The employee can open the cited section
-and check the applicable steps. If the only available procedure has expired,
-the assistant reports that it cannot verify the steps. No action is taken
-on the card.
+### First pilot scenario — Lost or stolen card report
+
+An employee receiving the report needs to find and verify the applicable
+instruction while the caller waits. The assistant provides guidance only.
+It cannot block a card or change its status.
+
+For the manual baseline, prepare two separate prompts. In one, the caller
+has lost the card. In the other, the caller reports theft. Check each
+against its own expected answer. The synthetic procedures will determine
+whether the instructions or sections differ.
+
+For each answerable case, the employee must identify the correct instruction
+and cite the current, permitted document by title, ID, version and section.
+If the only source is expired or restricted, the assistant must withhold
+unsupported instructions and avoid disclosing restricted content. Evaluate
+that case separately from the time to find an available instruction.
 
 ## 4. How to evaluate the pilot
 
@@ -54,7 +66,7 @@ on the card.
    participant has to choose a source. Use only synthetic material.
 2. Give each participant a Turkish task and access to the document collection
    without the assistant. Start timing when the task appears. Stop at final
-   submission of the instruction, document ID, version and section, or on
+   submission of the instruction, document title, ID, version and section, or on
    timeout or abandonment. Check correctness against the answer key.
 3. Record anonymous participant code, department, task ID, document set
    version, elapsed seconds and outcome (correct, incorrect, abandoned or
@@ -105,7 +117,7 @@ prototype, test evidence and pilot report.
 | ID | Decision | Status or proposal |
 | --- | --- | --- |
 | D-01 | When should the employee time threshold be set? | Agreed with Emine. Measure manual search first, then set the threshold before assisted testing. No numeric threshold has been adopted |
-| D-02 | Which procedures and departments form the first test set? | Start with a lost-card enquiry and agree on who can read each source |
+| D-02 | Which scenario comes first? | Emine selected lost or stolen card reports. The department for the first exercise and permitted sources remain open |
 | D-03 | Who owns approval, content validity and access rules? | Identify accountable roles and the source of permission data |
 | D-04 | What resources, schedule and quality limits are acceptable? | Confirm capacity, timing, quality criteria and conditions for stopping the pilot before launch |
 
