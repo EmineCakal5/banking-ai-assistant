@@ -18,10 +18,14 @@ project dependencies, selected model or measured pilot results exist.
 - Recorded Emine's D-01 decision and drafted a manual timing protocol.
 - Verified the initial documentation commit `23fcaec` on local `main`.
 - Recorded D-02 and distinguished the lost and stolen card examples.
+- Prepared a [simulated Customer Service interview](docs/business-analysis/customer-service-interview.md)
+  with five responses and candidate requirements BR-001 through BR-004.
 
 ## In Progress Tasks
 
 - Define the first exercise's department and permitted synthetic sources.
+- Validate the candidate needs and distinguish search difficulty from
+  uncertainty about which document is authoritative.
 - Review D-03 and D-04 on ownership, permissions and resources.
 
 ## Pending Tasks
@@ -49,14 +53,17 @@ project dependencies, selected model or measured pilot results exist.
 | Project memory | Ten context headings and eight progress headings | All 18 present |
 | Charter identifiers | Four unique risk IDs and four unique decision IDs | Both sets passed |
 | Time reduction from 240 seconds | 50% at 120 seconds and 87.5% at 30 seconds | Both calculations passed |
+| Interview exercise | Five questions, four candidate IDs with question references, valid links | All five questions covered, four distinct IDs and nine valid repository links |
 
 No software tests, user acceptance tests or KPI measurements have run.
 
 ## Next Steps
 
-Choose the department for the first manual exercise. Customer Service is
-proposed because the employee takes the call. Confirm permitted sources and
-prepare a separate answer key for each variant using synthetic procedures.
+Use D-03 to identify who can confirm the current version and access rules.
+Review the interview hypotheses with the fictional procedure owner. Choose
+the department for the first manual exercise. Customer Service is proposed
+because the employee takes the call. Confirm permitted sources and prepare
+a separate answer key for each variant using synthetic procedures.
 Agree on participants and a time limit before collecting timings.
 Remain in Phase 1.
 
