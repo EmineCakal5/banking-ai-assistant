@@ -2,9 +2,11 @@
 
 ## Current Phase
 
-Version 1 local demonstration, Phase 11 delivery. The [Project Charter](docs/business-analysis/01-project-charter.md)
-is at version 1.0 for planning. Pilot authorization and human review remain
-pending. See [README.md](README.md) for setup. Emine handles commits and pushes.
+Post-V1 improvement cycle, Phase 1 technical audit completed on 2026-12-17
+against `f6e91e6`. The original roadmap reached the local V1 demonstration.
+The [Project Charter](docs/business-analysis/01-project-charter.md) remains
+at version 1.0 for planning. Pilot authorization and human review are pending.
+Emine handles commits and pushes. Wait for explicit approval before Phase 2.
 
 ## Completed Tasks
 
@@ -39,6 +41,10 @@ pending. See [README.md](README.md) for setup. Emine handles commits and pushes.
   [Employee acceptance scenarios](docs/testing/uat.md) remain pending.
 - Phase 11. Built the local Docker image and ran both Compose services.
   Documented setup, demo scenarios and known limitations.
+- Post-V1 Phase 1. Audited all 51 tracked files, traced the request path,
+  repeated the baseline in both modes and documented 15 findings in the
+  [technical audit](docs/review/technical-audit.md). The eight
+  [GitHub issue drafts](docs/review/github-issues.md) are local only.
 
 ## In Progress Tasks
 
@@ -52,7 +58,10 @@ pending. See [README.md](README.md) for setup. Emine handles commits and pushes.
 
 ## Known Issues
 
-- No measured baseline, field interviews, named sponsor or pilot approval.
+- No measured employee baseline, field interviews, named sponsor or pilot approval.
+- The automated source comparison ignores order. Reordering can change
+  reported category counts. The diagnostic probes also found negation
+  errors and a simulated ONNX failure that returned HTTP 500.
 - No numeric time threshold until baseline data is available. Neither
   30 seconds nor a 50% reduction has been adopted as an acceptance rule.
 - The demo has shared role identities and synthetic permissions. It is
@@ -82,15 +91,18 @@ pending. See [README.md](README.md) for setup. Emine handles commits and pushes.
 | API and regression | Pytest and expected status/source sets | 20 passed including replay of 15 Postman definitions. 66/66 cases matched in each mode |
 | BPMN | Unique IDs and valid internal references | XML parsed, 67 IDs and 106 references verified |
 | Docker Compose | UI health and API docs return 200, cross-container lookup returns NB-101 | All three passed using lexical mode |
+| Audit rerun | 20 pytest tests and prior source checks in each mode | 20 passed. Three runs per mode each matched 66/66 cases and 48/48 citations |
+| [Audit baseline](docs/review/baseline.json) | Record in-process timing separately from employee KPIs | Mean 12.13 ms lexical, 95.48 ms model-enabled. 42 of 45 answers had one candidate per run |
+| Audit coverage | Measure existing pytest suite separately | 346/636 statements and 70/180 branches covered. Separate UI and model probes excluded |
 
 No employee acceptance tests or pilot measurements have run.
 
 ## Next Steps
 
-Review the employee acceptance protocol, obtain trial-specific permissions,
-participants and time limits before collecting employee timings. Validate
-the V1 pilot before considering Phase 12. The 2026-12-17 instruction to
-proceed without waiting applies only to today's Version 1 work.
+Review the Phase 1 findings with Emine. RV-01 proposes an order-sensitive
+evaluation before comparing retrieval changes. No Phase 2 code has been
+started. Obtain trial permissions, participants and time limits before
+collecting employee timings. V2 remains deferred.
 
 ## Important Decisions
 

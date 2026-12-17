@@ -33,7 +33,9 @@ in the simulated business analysis.
 
 ## Business Assumptions
 
-All figures are fictional planning inputs. No pilot or benchmark has run.
+All business figures are fictional planning inputs. No employee pilot has
+run. The [technical audit](docs/review/technical-audit.md) reports separate
+local software measurements on synthetic cases.
 
 | Item | Scenario value |
 | --- | --- |
@@ -104,7 +106,17 @@ introduce distributed services only when a demonstrated need justifies them.
 | Data | Document files, vector index and relational records |
 | Security and monitoring | Enforce permissions, privacy, validation, audit events and performance metrics across layers |
 
-### Version 1 information flows
+### Verified V1 flow at f6e91e6
+
+The demo seeds one curated section per document edition into SQLite. For
+each question it filters current permitted editions before lexical matching.
+Optional E5 ranking and SmolLM2 title selection reorder existing hits.
+The API checks edition eligibility again and returns verbatim text with
+citations. No independent semantic candidate search or free-form answer
+generation is active. The [call trace](docs/review/technical-audit.md)
+records the current behavior and known limitations.
+
+### Planned information flows
 
 1. **Document ingestion.** Extract and clean synthetic text, split by meaningful
    sections, attach metadata, embed and index. Preserve `document_id`,
