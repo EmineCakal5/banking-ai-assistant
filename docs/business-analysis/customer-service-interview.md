@@ -6,7 +6,7 @@ below are candidates for review with the business, not approved BRD content.
 
 This exercise explores the [charter](01-project-charter.md) scenario D-02.
 Customer Service represents the employee taking the call in this exercise.
-The department for the first timed trial remains open.
+D-04 subsequently selected Customer Service for the first timed exercise.
 
 ## Five questions for the Customer Service Manager
 

@@ -1,14 +1,14 @@
 # NovaBank | Banking Knowledge Assistant
 
-**Project Charter · Version 0.3 · Draft for discussion**
+**Project Charter · Version 1.0 · Fictional planning baseline**
 
 | Item | Proposal |
 | --- | --- |
-| Decision requested | Confirm the pilot problem, scope and success criteria before specifying requirements |
+| Purpose | Define the pilot problem, scope and evaluation plan for requirements analysis |
 | Prepared by | Emine Çakal, portfolio project |
 | Pilot participants | 50 employees across Customer Service and Operations |
-| Sponsor and procedure owners | To be identified in the fictional scenario |
-| Approval | Pending. No sponsor review or pilot has taken place |
+| Decision owners (D-03) | Executive sponsor for pilot approval, Card Operations Lead for content and Information Security Lead for access |
+| Pilot approval | Pending. No sponsor review or pilot has taken place |
 
 ## 1. Business problem
 
@@ -99,11 +99,12 @@ does not count as a successful search.
 
 ## 5. Responsibilities, risks and dependencies
 
-Proposed responsibilities await review. The sponsor sets the acceptance
-threshold. Department representatives select realistic tasks. Procedure
-owners confirm the current version and expected answers. Information
-Security defines who may see each source. The project team prepares the
-prototype, test evidence and pilot report.
+The [stakeholder analysis](stakeholder-analysis.md) records the responsibilities
+agreed under D-03. The sponsor sets the time threshold after the manual baseline.
+The Customer Service Manager coordinates task selection. Document Management
+checks version history and the Card Operations Lead confirms the current
+instructions. The Information Security Lead approves access rules. IT
+applies them before retrieval. The analyst prepares the pilot evidence.
 
 | ID | Risk | Proposed response |
 | --- | --- | --- |
@@ -117,10 +118,26 @@ prototype, test evidence and pilot report.
 | ID | Decision | Status or proposal |
 | --- | --- | --- |
 | D-01 | When should the employee time threshold be set? | Agreed with Emine. Measure manual search first, then set the threshold before assisted testing. No numeric threshold has been adopted |
-| D-02 | Which scenario comes first? | Emine selected lost or stolen card reports. The department for the first exercise and permitted sources remain open |
-| D-03 | Who owns approval, content validity and access rules? | Identify accountable roles and the source of permission data |
-| D-04 | What resources, schedule and quality limits are acceptable? | Confirm capacity, timing, quality criteria and conditions for stopping the pilot before launch |
+| D-02 | Which scenario comes first? | Emine selected lost or stolen card reports. D-04 selects Customer Service for the first exercise |
+| D-03 | Who owns approval, content validity and access rules? | Emine approved the responsibility assignments for the fictional pilot. Specific permissions and pilot launch remain pending |
+| D-04 | What resources, schedule and quality limits are acceptable? | Emine accepted the fictional plan below on 2026-12-17. Specific permissions and launch still require review |
 
-The next deliverable after charter review is a Business Requirements
-Document. It will describe the business needs and how to verify them.
-This draft grants no implementation or deployment approval.
+### D-04 evaluation plan
+
+Plan for 10–15 synthetic documents, free local tooling and 50 participants
+across Customer Service and Operations. Start the manual exercise in Customer
+Service. Reserve four weeks after development for evaluation. Participant
+availability, approved sources and review capacity are assumptions.
+
+- Week 1 — verify permissions, freeze answer keys and measure manual tasks.
+- Week 2 — set the time threshold under D-01. Run offline quality and access
+  checks. The sponsor decides whether assisted exercises may start.
+- Week 3 — run comparable assisted tasks only after authorization.
+- Week 4 — compare accuracy, time, completion and feedback. Report limitations.
+
+Require at least 90% answer accuracy and 95% citation accuracy, at most 5%
+hallucinations and zero unauthorized disclosures. Hold the trial if evidence
+is missing or quality limits fail. Pause on any disclosure, correct the
+failure, rerun access checks and request a sponsor decision before resuming.
+The weekly split is a planning proposal. No field results or launch approval
+are implied. See the [BRD](02-business-requirements.md) for measurement rules.

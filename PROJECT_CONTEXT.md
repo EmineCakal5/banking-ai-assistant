@@ -44,8 +44,10 @@ All figures are fictional planning inputs. No pilot or benchmark has run.
 | Initial content | A small set of synthetic Turkish procedures |
 
 The first pilot scenario is a lost or stolen card report (D-02). Verify
-each variant against the applicable synthetic source. The first exercise's
-department and permitted sources remain open. Other candidate topics include
+each variant against the applicable synthetic source. D-04 starts manual
+measurement in Customer Service with 10–15 synthetic documents and four
+weeks of evaluation after development. Require zero unauthorized disclosures.
+Specific pilot permissions still need review. Other candidate topics include
 account opening documents, late card delivery, mobile password recovery,
 pending transfers, duplicate payments, phone number changes and complaint tracking.
 Never use real customer information or confidential banking material.
@@ -69,7 +71,11 @@ Do not extrapolate bank-wide benefits from pilot assumptions.
 
 ## Technology Stack
 
-These are candidates. Check current compatibility at the relevant phase.
+The table preserves the original candidates. The verified local V1 demo
+uses Python 3.14, FastAPI, Pydantic, Uvicorn, SQLite via sqlite3, Streamlit
+and Plotly. The optional CPU path uses ONNX Runtime, multilingual E5 and
+SmolLM2 for constrained ranking. See [README.md](README.md) for setup.
+No paid service, external inference, Ollama, ChromaDB or agents are required.
 
 | Area | Candidates and rationale |
 | --- | --- |
