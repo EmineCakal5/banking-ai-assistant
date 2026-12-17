@@ -44,6 +44,9 @@ Open [Streamlit](http://127.0.0.1:8501) and [Swagger](http://127.0.0.1:8000/docs
 Check the API with `Invoke-RestMethod http://127.0.0.1:8000/health`.
 Expect status ok. The local launcher automatically uses both downloaded
 models when present. Set `$env:NOVA_MODELS="0"` to force lexical mode.
+The health response also shows whether each model is ready, missing or
+failing. Set `$env:NOVA_STRICT="1"` to get a 503 instead of a silent lexical
+fallback when a model fails, see [model failures](docs/api/contracts.md#model-failures-and-readiness).
 
 ### Five-minute walkthrough
 
@@ -95,8 +98,9 @@ Each new directory gets its own keys and database. Model files stay under
   with constrained selection. Free-form synthesis is outside this demo.
 - The download script pins model revisions and verifies their file hashes.
   Weights are excluded from Git. Review the linked model cards for licenses.
-  The compact Python tokenizers cover the pilot inputs and are not certified
-  as equivalent to the full reference tokenizers.
+  The compact Python tokenizers cover the pilot inputs. For E5 they matched
+  the reference `tokenizers` library on all 102 evaluation texts. The
+  SmolLM2 tokenizer has not been compared.
 - Votes and structured interaction data persist. Questions remain in the
   current chat session, outside the analytics tables. Input filters catch
   common patterns and cannot guarantee removal of all personal data.
@@ -112,10 +116,18 @@ $env:NOVA_MODELS="1"
 .\.venv\Scripts\python.exe scripts/trials.py data/evaluation/rehearsal.csv
 ```
 
+To compare retrieval strategies on the same frozen sets run
+`.\.venv\Scripts\python.exe -m scripts.compare`. It writes a dated report
+under .runtime/comparisons. `$env:NOVA_RETRIEVAL` chooses `lexical` (default),
+`semantic` or `hybrid` for the API. The new strategies need the E5 files and
+fall back to lexical results without them.
+
 Run model mode after downloading the model files. Check the mode counts,
 case outcomes and citations in .runtime/evaluation-models.json. Each run also
 reports rank measures for the [ranking cases](data/evaluation/ranking.json)
-and keeps a dated copy under .runtime/evaluations. The CSV
+and keeps a dated copy under .runtime/evaluations. Cited answers must also
+contain the frozen [facts](data/evaluation/facts.json). Add `--final` to run the
+held-out set once it exists. The CSV
 is a fabricated calculation example. No employee pilot or UAT has occurred.
 
 Import the [Postman collection](postman/NovaBank.postman_collection.json)

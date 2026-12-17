@@ -8,7 +8,9 @@ The [Project Charter](docs/business-analysis/01-project-charter.md) remains
 at version 1.0 for planning. Pilot authorization and human review are pending.
 Emine handles commits and pushes. Wait for explicit approval before Phase 2.
 The frontend redesign was committed by Emine as `2572358`. Phase 2 started
-on 2026-12-17 with RV-01 step 1, ranking-aware evaluation, uncommitted.
+on 2026-12-17. RV-01 steps 1 and 2 are done (step 1 in `f0c9874`). RV-02
+comparison and RV-06 failure handling are done and uncommitted. Phase 2 is
+complete within the scope of D-06.
 
 ## Completed Tasks
 
@@ -58,6 +60,17 @@ on 2026-12-17 with RV-01 step 1, ranking-aware evaluation, uncommitted.
   set check and reports Hit@1, MRR and nDCG@3. It requires known non-answer
   messages for uncited responses, counts fallbacks and keeps dated run files.
   Eight draft priority cases in `data/evaluation/ranking.json` await review.
+- Phase 2, RV-01 step 2. `data/evaluation/facts.json` freezes 2–3 required
+  phrases per procedure, and cited answers must contain them. `--final`
+  runs a held-out `final.json` after an overlap check. Keys are drafts.
+- Phase 2, RV-02. `NOVA_RETRIEVAL` adds `semantic` and `hybrid` strategies
+  next to the unchanged lexical default. `scripts/compare.py` compares four
+  configurations on regression, ranking and 16 draft paraphrase cases.
+  Hybrid keeps 66/66 and recovers 2/11 paraphrases. Lexical stays default.
+- Phase 2, RV-06. Model failures become `ModelUnavailable` with a reason
+  code and no provider message. Demo mode falls back, `NOVA_STRICT=1`
+  returns 503. `/health` reports database and model readiness separately.
+  Strict evaluation names the case IDs of any fallback.
 
 ## In Progress Tasks
 
@@ -117,6 +130,13 @@ on 2026-12-17 with RV-01 step 1, ranking-aware evaluation, uncommitted.
 | Frontend mutation check | Tests fail when reviewer gating, sign-out clearing or Markdown escaping is removed | All three mutations failed the tests. Files restored |
 | Browser run, Edge via Playwright | No horizontal overflow on four pages at 1920×1080, 1366×768, 768×1024 and 390×844, no console errors | 16 of 16 page checks without overflow after stacking dashboard charts at narrow widths. No console errors |
 | RV-01 evaluator self-tests | Reversed order changes rank scores with set checks stable; uncited guidance fails all 7 unanswered cases; 66/66 baseline unchanged | All passed in `tests/test_evaluation.py`. Full suite 43 passed |
+| RV-01 step 2 self-tests | Removing "İade sözü vermeyin" from NB-107 fails only NB-107 cases while verbatim checks agree; every key phrase exists in its source; a case-changed copy is flagged as overlap | All passed. Full suite 46 passed |
+| Evaluation after fact keys | 66/66 in both modes, rank measures unchanged | 66/66 in both modes, 0 fallbacks. Ranking Hit@1 0.25 lexical and 0.50 models, unchanged. `--final` without the file stops with a message |
+| RV-02 strategy tests | Rules hold with a controlled similarity: recovery, abstention, loss/theft clarification, no clarification override, fallback, unknown strategy, encoder sees no retired or denied text | 12 passed. Removing the access filter failed both encoder tests. Full suite 58 passed |
+| E5 tokenizer parity | Same IDs as `tokenizers` 1.0.0 | 102/102 texts identical |
+| RV-02 comparison, real E5 | Report recall, ranking, refusals, latency, fallbacks for all strategies | Lexical 66/66, 0/11 paraphrases. Semantic 57/66, 5 false answers. Hybrid 66/66, 2/11 paraphrases, ranking Hit@1 0.125. Wallet paraphrase missed everywhere |
+| RV-06 failure tests | Missing, corrupt and tokenizer damage fall back in demo and raise typed errors in strict mode; runtime failure hides the provider path; strict API 503 stores nothing; health redacts paths and keys; one fallback names EV-002 | 9 passed in `tests/test_model_failures.py`. Full suite 67 passed. Repository model files unchanged |
+| RV-06 real-model checks | Strict model evaluation 66/66 exit 0; corrupt E5 copy gives fallback in demo and 503 in strict | Both observed. Health showed `malformed`, `InvalidProtobuf`, no path |
 | Ranking development set, 8 draft cases | No prior target. Source sets correct in both modes | Sets 8/8 in both modes. Hit@1 0.25 lexical vs 0.50 models, MRR 0.625 vs 0.75, nDCG@3 0.8475 vs 0.8983. Signal only, self-authored labels |
 | Docker image with theme | Image builds, API healthy, UI loads the theme and answers a suggestion | Separate tag and ports. Health ok, primaryColor #0F2744, NB-103 cited. The running demo stack was not touched |
 
@@ -124,16 +144,20 @@ No employee acceptance tests or pilot measurements have run.
 
 ## Next Steps
 
-Emine reviews the RK-001–RK-008 labels, especially RK-008. RV-01 step 2:
-independent expected facts and a final held-out set written without seeing
-system output. Then RV-02 compares semantic retrieval against these measures.
-Review the Phase 1 findings with Emine. RV-01 proposes an order-sensitive
-evaluation before comparing retrieval changes. No Phase 2 code has been
-started. Obtain trial permissions, participants and time limits before
+Phase 2 is complete within D-06. Emine reviews the draft labels (RK, PP)
+and fact keys, decides whether lexical stays the default and commits the
+RV-02 and RV-06 work. The final set was skipped (D-07). Open audit findings
+outside D-06 remain documented limitations. Obtain trial permissions, participants and time limits before
 collecting employee timings. V2 remains deferred.
 
 ## Important Decisions
 
+- D-07. On 2026-12-17 Emine skipped the held-out final set and started
+  RV-02. RV-01's third criterion stays partly open: retrieval changes are
+  tuned and judged on development data only, so no blind result exists.
+- D-06. On 2026-12-17 Emine limited Phase 2 to RV-01, RV-02 and RV-06, in
+  that order. RV-03, RV-04, RV-05, RV-07 and RV-08 will not be done. Their
+  audit findings stay open and are reported as known limitations.
 - D-05. On 2026-12-17 Emine chose order-sensitive evaluation (RV-01) as the
   first Phase 2 task, before any retrieval change.
 - D-04. Emine accepted the fictional plan on 2026-12-17. Start with Customer

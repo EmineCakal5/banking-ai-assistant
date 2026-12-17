@@ -15,7 +15,7 @@ import subprocess
 import sys
 from collections import Counter
 from datetime import datetime, timezone
-from math import log2
+from math import ceil, log2
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
@@ -25,6 +25,7 @@ from fastapi.testclient import TestClient
 from backend.db import ROOT
 from backend.ingest import load
 from backend.main import create_app, local_keys
+from backend.retrieval import words
 
 DATA = ROOT / "data/evaluation"
 K = 3
@@ -95,9 +96,10 @@ def cases_of(path):
 
 
 def overlap(final, *others):
-    """Questions or IDs of the final set that also appear in another set, after folding."""
+    """Questions or IDs of the final set that also appear in another set, after Turkish
+    folding. Plain casefold() would turn "KAYIP" into "kayip" and miss the copy of "Kayıp"."""
     def key(text):
-        return " ".join(text.casefold().split())
+        return " ".join(words(text))
     seen = {key(c[f]) for path in others for c in cases_of(path) for f in ("id", "question")}
     return sorted(c["id"] for c in cases_of(final) if {key(c["id"]), key(c["question"])} & seen)
 
@@ -120,7 +122,9 @@ def evaluate(folder, path=DATA / "questions.json", responder=None, minimum=50, d
                                headers={"X-API-Key": keys[case["role"]]})
         ms = round((perf_counter() - start) * 1000, 2)
         obj = response.json()
-        actual = "rejected" if response.status_code == 422 else obj["status"]
+        if response.status_code == 503:  # Strict mode: a model failure is an explicit error.
+            obj = {"mode": f"error:{obj['model']}:{obj['reason']}"}
+        actual = {422: "rejected", 503: "error"}.get(response.status_code) or obj["status"]
         outcome = score(case, actual, obj.get("sources", []), obj.get("answer", ""), reference)
         exposed = case["role"] != "operations" and any(m in response.text for m in MARKERS)
         outcome["passed"] = outcome["passed"] and not exposed
@@ -136,15 +140,43 @@ def summarize(records):
     def mean(field):
         return round(sum(r[field] for r in ranked) / len(ranked), 4) if ranked else None
 
+    answerable = [r for r in records if r["expected"] == "answered"]
+    expected = sum(len(r["expected_ids"]) for r in answerable)
+    refusals = [r for r in records if r["expected"] != "answered"]
+    times = sorted(r["elapsed_ms"] for r in records)
     return {"cases": len(records), "passed": sum(r["passed"] for r in records),
             "citations": sum(len(r["ranked_ids"]) for r in records),
             "matched_citations": sum(r["valid_citations"] for r in records),
             "exposure_markers": sum(r["exposed"] for r in records),
             "modes": dict(Counter(r["mode"] for r in records)),
-            "fallbacks": sum(r["mode"].endswith("-fallback") for r in records),
-            "mean_request_ms": round(sum(r["elapsed_ms"] for r in records) / len(records), 2),
+            "fallbacks": sum("-fallback" in r["mode"] for r in records),
+            "source_recall": round(sum(len(set(r["ranked_ids"]) & set(r["expected_ids"]))
+                                       for r in answerable) / expected, 4) if expected else None,
+            "false_answers": sum(r["actual"] == "answered" for r in refusals),
+            "correct_refusals": f"{sum(r['actual'] == r['expected'] for r in refusals)}/{len(refusals)}",
+            "mean_request_ms": round(sum(times) / len(times), 2),
+            "p95_request_ms": times[ceil(0.95 * len(times)) - 1],  # Nearest-rank percentile.
             "ranked_cases": len(ranked), "hit_at_1": mean("hit_at_1"),
             "mrr": mean("reciprocal_rank"), f"ndcg_at_{K}": mean("ndcg")}
+
+
+def unexpected(records):
+    """Case IDs whose answer did not come from the configured path."""
+    return [r["id"] for r in records if "-fallback" in r["mode"] or r["mode"].startswith("error:")]
+
+
+def verdict(mode, regression, *others):
+    """Exit message for a failed run, or None. Model runs are strict about every set."""
+    failed = [r["id"] for r in regression if not r["passed"]]
+    if failed:
+        return f"regression cases failed: {failed}"
+    if mode == "models":
+        affected = unexpected([r for records in (regression, *others) for r in records])
+        if affected:
+            return f"unexpected model fallback or error in: {affected}"
+        if not any(r["mode"] == "e5+smol" for r in regression):
+            return "no case used the models"
+    return None
 
 
 def revision():
@@ -160,6 +192,8 @@ def revision():
 def run(args=None):
     final = "--final" in (sys.argv[1:] if args is None else args)
     mode = "models" if os.getenv("NOVA_MODELS") == "1" else "lexical"
+    if final and not (DATA / "final.json").exists():
+        raise SystemExit("data/evaluation/final.json is missing. Write the held-out cases first.")
     if final:  # Fail before running anything if the held-out set leaks into tuning data.
         leaked = overlap(DATA / "final.json", DATA / "questions.json", DATA / "ranking.json")
         if leaked:
@@ -195,9 +229,9 @@ def run(args=None):
             labels = result["relevance"]
             print("rank", result["id"], "expected first", max(labels, key=labels.get),
                   "got", result["ranked_ids"])
-    models_ok = summary["modes"].get("e5+smol") and not summary["fallbacks"]
-    if summary["passed"] < len(regression) or (mode == "models" and not models_ok):
-        raise SystemExit(1)
+    message = verdict(mode, regression, development, *([held_out] if final else []))
+    if message:
+        raise SystemExit(message)
 
 
 if __name__ == "__main__":

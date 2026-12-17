@@ -17,6 +17,7 @@ MESSAGES = {
     404: "Kayıt bulunamadı veya erişim yetkiniz yok.",
     409: "Sürüm değişti. Yenileyip yeniden deneyin.",
     422: "Girdiyi kontrol edin. Kişisel veri veya şifre paylaşmayın.",
+    503: "Model şu anda kullanılamıyor. Sıkı modda yedek aramaya geçilmez.",
 }
 
 

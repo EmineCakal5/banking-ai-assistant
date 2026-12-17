@@ -3,16 +3,18 @@
 import json
 import os
 import secrets
+import sqlite3
 import uuid
 from pathlib import Path
 from time import perf_counter
 
-from fastapi import Depends, FastAPI, HTTPException, Security
+from fastapi import Depends, FastAPI, HTTPException, Response, Security
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.security import APIKeyHeader
 
 from .db import ROOT, ROLES, database, eligible, initialize, publish
+from .models import ModelUnavailable, readiness
 from .schemas import Answer, Citation, Procedure, Question, Rating
 
 AUTH = APIKeyHeader(name="X-API-Key", auto_error=False)
@@ -48,6 +50,12 @@ def create_app(folder=None, documents=None, responder=None):
     async def invalid_input(request, exc):
         return JSONResponse({"detail": "Girdiyi kontrol edin. Kişisel veri kullanmayın."}, 422)
 
+    @app.exception_handler(ModelUnavailable)
+    async def model_unavailable(request, exc):
+        # Strict mode only. Demo mode falls back before this point. No interaction is stored.
+        return JSONResponse({"detail": "Model şu anda kullanılamıyor.", "model": exc.model,
+                             "reason": exc.reason}, 503)
+
     def identity(key: str | None = Security(AUTH)):
         for user, expected in keys.items():
             if key and secrets.compare_digest(key.encode(), expected.encode()):
@@ -59,10 +67,18 @@ def create_app(folder=None, documents=None, responder=None):
             raise HTTPException(403, "Yetki gerekli.")
 
     @app.get("/health")
-    def health():
-        with database(path) as conn:
-            conn.execute("SELECT 1 FROM documents LIMIT 1")
-        return {"status": "ok"}
+    def health(response: Response):
+        """Database readiness decides the status code. Models are optional and reported."""
+        try:
+            with database(path) as conn:
+                found = conn.execute("SELECT 1 FROM documents WHERE active=1 LIMIT 1").fetchone()
+            state = "ready" if found else "empty"
+        except sqlite3.Error:
+            state = "unavailable"
+        if state != "ready":
+            response.status_code = 503
+        return {"status": "ok" if state == "ready" else "unavailable", "database": state,
+                "models": readiness()}
 
     @app.get("/documents", response_model=list[Procedure])
     def documents_list(user=Depends(identity)):

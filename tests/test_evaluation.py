@@ -1,9 +1,13 @@
 """The evaluator must catch the regressions it exists for: wrong order and uncited guidance."""
 
+import json
+
 import pytest
 
+from backend.ingest import load
 from backend.retrieval import respond
-from scripts.evaluate import DATA, NON_ANSWERS, evaluate, ranking, score, summarize
+from scripts.evaluate import (DATA, FACTS, NON_ANSWERS, evaluate, missing_facts, overlap,
+                              ranking, score, summarize)
 
 
 def test_rank_metrics_follow_labelled_priority():
@@ -74,3 +78,32 @@ def test_regression_set_keeps_baseline_and_counts_fallbacks(tmp_path, monkeypatc
     # Without labels every expected source is grade 1, so the set-correct baseline ranks ideally.
     assert summary["ranked_cases"] == 45 and summary["mrr"] == summary["ndcg_at_3"] == 1.0
     assert summarize(evaluate(tmp_path / "fallback", responder=as_fallback))["fallbacks"] == 45
+
+
+def test_fact_keys_cover_every_procedure_once():
+    docs = {d.document_id: d.text for d in load()}
+    assert set(FACTS) == set(docs)
+    assert all(fact in docs[doc] for doc, facts in FACTS.items() for fact in facts)
+    assert missing_facts({"sources": ["NB-999"]}, "metin") == ["NB-999: <no key>"]
+
+
+def test_frozen_facts_catch_a_changed_procedure(tmp_path, monkeypatch):
+    monkeypatch.setenv("NOVA_MODELS", "0")
+    docs = [d.model_copy(update={"text": d.text.replace(" İade sözü vermeyin.", "")})
+            if d.document_id == "NB-107" else d for d in load()]
+    rows = evaluate(tmp_path, documents=docs)
+    failed = [r for r in rows if not r["passed"]]
+    # The old checks compare against the same edited files, so they still agree.
+    assert failed and all(r["valid_citations"] == len(r["ranked_ids"]) and r["faithful"]
+                          for r in failed)
+    assert {r["id"] for r in failed} == {r["id"] for r in rows if "NB-107" in r["expected_ids"]}
+    assert all(r["missing_facts"] == ["NB-107: İade sözü vermeyin"] for r in failed)
+
+
+def test_final_set_must_not_overlap_tuning_sets(tmp_path):
+    development = json.loads((DATA / "ranking.json").read_text(encoding="utf-8"))
+    final = tmp_path / "final.json"
+    copied = {**development[0], "id": "FN-001", "question": "  " + development[0]["question"].upper()}
+    fresh = {**development[0], "id": "FN-002", "question": "Yeni ve bağımsız bir soru"}
+    final.write_text(json.dumps([copied, fresh], ensure_ascii=False), encoding="utf-8")
+    assert overlap(final, DATA / "questions.json", DATA / "ranking.json") == ["FN-001"]

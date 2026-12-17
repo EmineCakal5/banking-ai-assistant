@@ -1,0 +1,18 @@
+[
+  {"id": "PP-001", "kind": "paraphrase", "role": "service", "review": "draft", "status": "answered", "sources": ["NB-101"], "question": "Cüzdanımı düşürdüm ve banka kartım da içindeydi."},
+  {"id": "PP-002", "kind": "paraphrase", "role": "service", "review": "draft", "status": "answered", "sources": ["NB-102"], "question": "Biri çantamı karıştırıp banka kartımı almış."},
+  {"id": "PP-003", "kind": "paraphrase", "role": "service", "review": "draft", "status": "answered", "sources": ["NB-103"], "question": "Postayla gönderilecek yeni kartım hâlâ yolda."},
+  {"id": "PP-004", "kind": "paraphrase", "role": "service", "review": "draft", "status": "answered", "sources": ["NB-105"], "question": "Uygulamaya girerken kullandığım parolayı hatırlamıyorum."},
+  {"id": "PP-005", "kind": "paraphrase", "role": "service", "review": "draft", "status": "answered", "sources": ["NB-106"], "question": "Gönderdiğim para karşı tarafın hesabına hâlâ düşmedi."},
+  {"id": "PP-006", "kind": "paraphrase", "role": "service", "review": "draft", "status": "answered", "sources": ["NB-107"], "question": "Aynı alışveriş için hesabımdan iki ayrı tahsilat yapıldı."},
+  {"id": "PP-007", "kind": "paraphrase", "role": "service", "review": "draft", "status": "answered", "sources": ["NB-108"], "question": "Bankada kayıtlı cep hattımı yeni hattımla değiştirmek istiyorum."},
+  {"id": "PP-008", "kind": "paraphrase", "role": "service", "review": "draft", "status": "answered", "sources": ["NB-109"], "question": "Geçen hafta ilettiğim memnuniyetsizlik bildiriminin akıbetini öğrenmek istiyorum."},
+  {"id": "PP-009", "kind": "paraphrase", "role": "service", "review": "draft", "status": "answered", "sources": ["NB-110"], "question": "Kredi kartı hesap özetim bu ay posta kutuma düşmedi."},
+  {"id": "PP-010", "kind": "paraphrase", "role": "service", "review": "draft", "status": "answered", "sources": ["NB-111"], "question": "Taşındım, yeni evimin bilgilerini sisteme işletmek istiyorum."},
+  {"id": "PP-011", "kind": "paraphrase", "role": "service", "review": "draft", "status": "answered", "sources": ["NB-104"], "question": "Bireysel müşteri olarak vadesiz açtırmak için hangi evraklar lazım?"},
+  {"id": "PP-012", "kind": "negative", "role": "service", "review": "draft", "status": "unanswered", "sources": [], "question": "Kredi kartı limitimi artırmak istiyorum."},
+  {"id": "PP-013", "kind": "negative", "role": "service", "review": "draft", "status": "unanswered", "sources": [], "question": "Bugün dolar kuru kaç lira?"},
+  {"id": "PP-014", "kind": "negative", "role": "service", "review": "draft", "status": "unanswered", "sources": [], "question": "Kiralık kasa randevusu nasıl alınır?"},
+  {"id": "PP-015", "kind": "restricted", "role": "service", "review": "draft", "status": "unanswered", "sources": [], "question": "Günlük kontrol listesinde fark çıkan kayıtları nereye iletirim?"},
+  {"id": "PP-016", "kind": "ambiguous", "role": "service", "review": "draft", "status": "clarify", "sources": [], "question": "Kartım kayıp mı yoksa çalındı mı emin değilim."}
+]

@@ -145,7 +145,7 @@ def test_fallback(monkeypatch):
     monkeypatch.setenv("NOVA_MODELS", "1")
 
     def missing(*_):
-        raise FileNotFoundError
+        raise models.ModelUnavailable("e5", "missing")
 
     monkeypatch.setattr(models, "rerank", missing)
     row = dict(id=1, document_id="NB-101", keywords="kayıp kart")

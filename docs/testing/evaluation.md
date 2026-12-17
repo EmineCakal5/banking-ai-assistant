@@ -87,10 +87,106 @@ RK-008. Eight self-authored cases are a signal, not a result. One case
 moves Hit@1 by 12.5 points. The combined model stage is measured. E5 alone
 versus E5 with SmolLM2 belongs to RV-03.
 
-**Still open in RV-01.** Passage text is still compared with the files used
-for ingestion, so independent expected facts are pending. There is no final
-held-out set written without seeing system output, no agreed threshold and
-no human review of the labels.
+**Frozen facts, step 2.** Citations were only compared with the same files
+the API ingests, so an edited procedure passed as long as the answer copied
+it. [facts.json](../../data/evaluation/facts.json) now freezes 2–3 phrases per
+procedure that a cited answer must contain: the team or queue, the screen and
+any prohibition, for example "İade sözü vermeyin" for NB-107. A missing phrase,
+or an expected source without a key, fails the case. The keys are a `draft`
+written by Claude from version 1 of each procedure. A test removes that
+NB-107 sentence: the verbatim and citation checks still agree, and only the
+fact check fails the NB-107 cases. After the change both modes still pass
+66/66 regression cases with unchanged rank measures.
+
+**Final set.** `python -m scripts.evaluate --final` also evaluates
+`data/evaluation/final.json`. It stops before running if the file is missing
+or if any ID or question also appears in the regression or ranking sets after
+Turkish folding. The console shows only the final summary. Per-case results
+stay in the dated report. The file does not exist yet, because its questions
+should come from someone who has not seen system output.
+
+**Still open in RV-01.** The final held-out questions, an agreed threshold
+and human review of the ranking labels and fact keys. On 2026-12-17 Emine
+decided to skip the final set (D-07), so every result below is development
+evidence only.
+
+## Semantic and hybrid retrieval | RV-02 | 2026-12-17
+
+**Question.** Lexical search answers only when a reviewed keyword phrase
+matches. Does E5 similarity recover paraphrases without trigger words while
+keeping refusals and permissions intact?
+
+**Strategies.** `NOVA_RETRIEVAL` selects one. Lexical stays the default and
+is unchanged.
+
+| Strategy | Candidates | Decision to answer |
+| --- | --- | --- |
+| `lexical` | Keyword phrases, document-ID order | Any matching phrase |
+| `semantic` | Exact cosine search over the eligible rows only, passage = title, keywords and text | Best score minus the mean score ≥ 0.03. Others within 0.005 of the best, at most 3 |
+| `hybrid` | Lexical candidates, ordered by reciprocal rank fusion (k = 60) of lexical and semantic rank. If lexical finds nothing and the question is not a short generic one, the semantic rule above | Recovery replaces an abstention, never a clarification |
+
+Both new strategies keep the out-of-scope rule, the more-than-three rule and
+the loss/theft rule. They also treat "yoksa" as a disjunction next to "veya".
+
+**Development set.** [paraphrase.json](../../data/evaluation/paraphrase.json)
+holds 16 draft cases: 11 paraphrases without trigger words, 3 unsupported
+requests, 1 restricted-content request from Service and 1 uncertain
+loss/theft case. Claude wrote the labels from the wording before probing.
+
+**Probe findings, used to choose the design.**
+
+- The repository's compact E5 tokenizer produced the same IDs as
+  `tokenizers` 1.0.0 for all 102 query and passage texts. Model input is
+  therefore not the cause of the results below.
+- E5 scores fall in a narrow band, 0.77–0.92. The unsupported "limit
+  artırma" request scored 0.839, above the correct PP-001 match at 0.782. An
+  absolute threshold cannot separate answers from refusals.
+- Adding keywords to the passage raised top-1 accuracy over all eleven
+  internal passages from 37/44 to 42/44 on single-source regression cases
+  and from 3/11 to 7/11 on paraphrases.
+- Where lexical finds nothing, the gap between best and mean score was
+  0.010–0.037 for answerable paraphrases and up to 0.0292 for unsupported
+  questions. The 0.03 threshold sits 0.0008 above the highest refusal. It is
+  fitted to this data and is not expected to hold on new questions.
+
+**Comparison.** `python -m scripts.compare`, data fingerprint
+`def0ccf98f7b6ca2`, revision `f0c9874-dirty`, NOVA_MODELS = 0 unless noted.
+In-process API timings, not employee task time.
+
+| Set and measure | Lexical | Lexical + E5/SmolLM2 | Semantic | Hybrid |
+| --- | ---: | ---: | ---: | ---: |
+| Regression passed | 66/66 | 66/66 | 57/66 | 66/66 |
+| Regression correct refusals, false answers | 21/21, 0 | 21/21, 0 | 16/21, 5 | 21/21, 0 |
+| Ranking set Hit@1, MRR | 0.25, 0.625 | 0.50, 0.75 | 0.125, 0.1875 | 0.125, 0.5625 |
+| Ranking set source recall | 1.0 | 1.0 | 0.5625 | 1.0 |
+| Paraphrase recall (11 cases) | 0/11 | 0/11 | 2/11 | 2/11 |
+| Paraphrase refusals correct, false answers | 4/5, 1 | 4/5, 1 | 4/5, 1 | 5/5, 0 |
+| Fallbacks | 0 | 0 | 0 | 0 |
+| Regression mean / p95 ms | 17.88 / 23.74 | 144.02 / 173.88 | 24.29 / 25.67 | 20.85 / 26.61 |
+
+**Reading.**
+
+- Hybrid recovers two paraphrases, PP-010 address and PP-011 account
+  documents, and keeps every regression result. Its fix of PP-016 comes from
+  the "yoksa" rule, not from similarity.
+- Hybrid orders priority cases worse than lexical (Hit@1 0.125 vs 0.25).
+  E5 similarity prefers the context source in most RK cases.
+- Pure semantic search answers short generic questions ("Kart", "Şifre?")
+  instead of asking, drops one source in multi-need questions and misses
+  the second source in 7 of 8 ranking cases.
+- The wallet paraphrase PP-001 fails in every strategy. E5 ranks NB-102
+  first with a gap of 0.0099. The branch can return NB-101, which a test
+  shows with a controlled similarity function. The current model does not.
+
+**Recommendation, a proposal.** Keep lexical as the default. Hybrid is the
+only candidate without a regression, but its gain is two self-authored
+cases at a threshold fitted to the same data, and it worsens priority order.
+Dropping fusion and using hybrid only for recovery, or a larger multilingual
+embedding model, are the next options. Either needs new questions that were
+not used to choose these settings.
+
+**Not measured.** Unseen questions, a larger corpus, cold-start time of the
+semantic path separately from warm requests, and human review of the labels.
 
 ## Integration checks
 

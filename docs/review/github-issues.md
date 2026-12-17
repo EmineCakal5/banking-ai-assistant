@@ -5,6 +5,10 @@ No GitHub issues were submitted. IDs below are local references. Labels,
 sizes and dependencies are proposals. Start with RV-01. RV-04 through RV-06
 can be planned independently of retrieval experiments.
 
+**Scope decision 2026-12-17 (D-06).** Emine selected RV-01, RV-02 and RV-06
+in that order. RV-03, RV-04, RV-05, RV-07 and RV-08 are out of scope. Their
+drafts are kept as a record of known limitations, not as planned work.
+
 ## RV-01 · Preserve source order and create independent evaluation keys
 
 **Labels** `evaluation` `priority:high` · **Findings** A03, A14 · **Estimate** 5 points · **Depends on** none
@@ -24,7 +28,9 @@ development and final questions. Keep results by revision, mode and run.
 
 **Progress 2026-12-17.** The first two criteria are verified by
 `tests/test_evaluation.py`. Per-case results, fallback counts and dated run
-files exist. Independent facts and the final held-out set are pending.
+files exist. Frozen fact keys gate cited answers. The `--final` run and its
+overlap guard exist. The final questions, written without seeing system
+output, are pending, so the third criterion stays open.
 
 **Done when** the original baseline can be replayed and the new checks catch both intentional regressions.
 
@@ -42,10 +48,19 @@ fusion and the decision to answer, clarify or abstain.
 **Acceptance criteria**
 
 - [ ] Given the wallet paraphrase, when no lexical term matches, then the semantic branch can still return NB-101 for evaluation.
-- [ ] Given an uncertain loss or theft, when evidence is ambiguous, then a clarification appears without unsupported steps.
-- [ ] Retired and denied editions never reach a candidate list or model input in any mode.
+- [x] Given an uncertain loss or theft, when evidence is ambiguous, then a clarification appears without unsupported steps.
+- [x] Retired and denied editions never reach a candidate list or model input in any mode.
 
 **Done when** the comparison reports recall, ranking, refusals, latency and failures on frozen data, even when the new mode loses.
+
+**Progress 2026-12-17.** `scripts/compare.py` reports all five measures for
+four configurations on fingerprinted data, see
+[evaluation.md](../testing/evaluation.md). Criterion 1 is not met: the branch
+returns NB-101 when similarity favours it, as a test shows, but E5-small
+ranks NB-102 first for the wallet paraphrase. Criterion 2 holds for hybrid
+with the real model and for both strategies in the rule test. Pure semantic
+answered the real PP-016 case with NB-101. Criterion 3 is verified by an
+encoder spy test and a mutation that removed the access filter.
 
 ## RV-03 · Measure the marginal benefit of each model stage
 
@@ -105,11 +120,20 @@ fusion and the decision to answer, clarify or abstain.
 
 **Acceptance criteria**
 
-- [ ] Missing files, malformed assets and simulated runtime failures have explicit outcomes in demo and strict modes.
-- [ ] Given one unexpected fallback, when strict evaluation ends, then it fails with the affected case ID.
-- [ ] Health diagnostics distinguish database readiness and optional model readiness without leaking paths or keys.
+- [x] Missing files, malformed assets and simulated runtime failures have explicit outcomes in demo and strict modes.
+- [x] Given one unexpected fallback, when strict evaluation ends, then it fails with the affected case ID.
+- [x] Health diagnostics distinguish database readiness and optional model readiness without leaking paths or keys.
 
 **Done when** failure tests and redacted example diagnostics accompany the behavior.
+
+**Progress 2026-12-17.** Before the change a corrupt or truncated ONNX file
+raised `InvalidProtobuf`, which is not a subclass of the caught exceptions,
+and its message held the full file path. `backend/models.py` now converts
+every failure to `ModelUnavailable` with a reason code. Tests in
+`tests/test_model_failures.py` cover missing, corrupt and tokenizer damage,
+a provider runtime failure, the strict 503, health redaction and the
+strict evaluation message. The redacted example is in
+[contracts.md](../api/contracts.md#model-failures-and-readiness).
 
 ## RV-07 · Keep business counts independent of display order
 
