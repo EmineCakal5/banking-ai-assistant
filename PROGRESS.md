@@ -7,8 +7,8 @@ against `f6e91e6`. The original roadmap reached the local V1 demonstration.
 The [Project Charter](docs/business-analysis/01-project-charter.md) remains
 at version 1.0 for planning. Pilot authorization and human review are pending.
 Emine handles commits and pushes. Wait for explicit approval before Phase 2.
-On 2026-12-17 Emine separately requested a frontend redesign. It is
-implemented and verified locally, uncommitted, awaiting Emine's review.
+The frontend redesign was committed by Emine as `2572358`. Phase 2 started
+on 2026-12-17 with RV-01 step 1, ranking-aware evaluation, uncommitted.
 
 ## Completed Tasks
 
@@ -54,6 +54,10 @@ implemented and verified locally, uncommitted, awaiting Emine's review.
   library, a reviewer dashboard with date periods and a read-only settings
   page. The only backend change is an optional inclusive UTC `start`/`end`
   filter on the four report routes. Docker now ships the theme file.
+- Phase 2, RV-01 step 1. The evaluator keeps API source order next to the
+  set check and reports Hit@1, MRR and nDCG@3. It requires known non-answer
+  messages for uncited responses, counts fallbacks and keeps dated run files.
+  Eight draft priority cases in `data/evaluation/ranking.json` await review.
 
 ## In Progress Tasks
 
@@ -112,13 +116,17 @@ implemented and verified locally, uncommitted, awaiting Emine's review.
 | Frontend redesign pytest | Previous 20 tests pass, new unit, consistency, retrieval and AppTest flows pass | 38 passed (20 previous, 1 report-period API test, 17 frontend tests) |
 | Frontend mutation check | Tests fail when reviewer gating, sign-out clearing or Markdown escaping is removed | All three mutations failed the tests. Files restored |
 | Browser run, Edge via Playwright | No horizontal overflow on four pages at 1920×1080, 1366×768, 768×1024 and 390×844, no console errors | 16 of 16 page checks without overflow after stacking dashboard charts at narrow widths. No console errors |
+| RV-01 evaluator self-tests | Reversed order changes rank scores with set checks stable; uncited guidance fails all 7 unanswered cases; 66/66 baseline unchanged | All passed in `tests/test_evaluation.py`. Full suite 43 passed |
+| Ranking development set, 8 draft cases | No prior target. Source sets correct in both modes | Sets 8/8 in both modes. Hit@1 0.25 lexical vs 0.50 models, MRR 0.625 vs 0.75, nDCG@3 0.8475 vs 0.8983. Signal only, self-authored labels |
 | Docker image with theme | Image builds, API healthy, UI loads the theme and answers a suggestion | Separate tag and ports. Health ok, primaryColor #0F2744, NB-103 cited. The running demo stack was not touched |
 
 No employee acceptance tests or pilot measurements have run.
 
 ## Next Steps
 
-Emine reviews the frontend redesign and screenshots, then commits.
+Emine reviews the RK-001–RK-008 labels, especially RK-008. RV-01 step 2:
+independent expected facts and a final held-out set written without seeing
+system output. Then RV-02 compares semantic retrieval against these measures.
 Review the Phase 1 findings with Emine. RV-01 proposes an order-sensitive
 evaluation before comparing retrieval changes. No Phase 2 code has been
 started. Obtain trial permissions, participants and time limits before
@@ -126,6 +134,8 @@ collecting employee timings. V2 remains deferred.
 
 ## Important Decisions
 
+- D-05. On 2026-12-17 Emine chose order-sensitive evaluation (RV-01) as the
+  first Phase 2 task, before any retrieval change.
 - D-04. Emine accepted the fictional plan on 2026-12-17. Start with Customer
   Service, use 10–15 documents and plan four weeks of evaluation after
   development with 50 participants across two departments. Apply the charter

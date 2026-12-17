@@ -1,0 +1,19 @@
+{
+  "review": "draft",
+  "reviewed_version": 1,
+  "note": "Frozen evaluation keys. Each fact is a phrase a cited answer must contain. Edit only as a deliberate key change, never to make a run pass.",
+  "facts": {
+    "NB-101": ["Kart • Kayıp", "Kart Destek"],
+    "NB-102": ["Kart • Çalıntı", "Kart Güvenliği", "Kayıp formunu kullanmayın"],
+    "NB-103": ["son kurye kaydını", "Dağıtım Destek"],
+    "NB-104": ["adres beyan formunu", "Şube Destek"],
+    "NB-105": ["Şifremi unuttum", "Şifre veya doğrulama kodu istemeyin", "Dijital Destek"],
+    "NB-106": ["Transfer İzleme", "Yeni bir transfer önermeyin"],
+    "NB-107": ["tarih ve tutar", "Ödeme Kontrol", "İade sözü vermeyin"],
+    "NB-108": ["İletişim bilgilerim", "Şube Destek", "telefon bilgisi değiştirmeyin"],
+    "NB-109": ["durum ve son yanıt", "Müşteri Deneyimi"],
+    "NB-110": ["Ekstreler", "kayıtlı teslim kanallarının"],
+    "NB-111": ["Adreslerim", "Şube Destek"],
+    "NB-112": ["günlük kontrol listesini", "Mor İnceleme"]
+  }
+}

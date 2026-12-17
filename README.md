@@ -113,7 +113,9 @@ $env:NOVA_MODELS="1"
 ```
 
 Run model mode after downloading the model files. Check the mode counts,
-case outcomes and citations in .runtime/evaluation-models.json. The CSV
+case outcomes and citations in .runtime/evaluation-models.json. Each run also
+reports rank measures for the [ranking cases](data/evaluation/ranking.json)
+and keeps a dated copy under .runtime/evaluations. The CSV
 is a fabricated calculation example. No employee pilot or UAT has occurred.
 
 Import the [Postman collection](postman/NovaBank.postman_collection.json)

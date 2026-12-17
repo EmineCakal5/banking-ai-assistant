@@ -18,9 +18,13 @@ development and final questions. Keep results by revision, mode and run.
 
 **Acceptance criteria**
 
-- [ ] Given a case with labeled priority, when the order reverses, then the rank score changes while the source-set check remains stable.
-- [ ] Given an unsupported question, when an uncited instruction is returned, then the test fails.
+- [x] Given a case with labeled priority, when the order reverses, then the rank score changes while the source-set check remains stable.
+- [x] Given an unsupported question, when an uncited instruction is returned, then the test fails.
 - [ ] A report exposes per-case results and fallback counts. Final labels are excluded from tuning.
+
+**Progress 2026-12-17.** The first two criteria are verified by
+`tests/test_evaluation.py`. Per-case results, fallback counts and dated run
+files exist. Independent facts and the final held-out set are pending.
 
 **Done when** the original baseline can be replayed and the new checks catch both intentional regressions.
 
