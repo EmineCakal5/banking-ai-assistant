@@ -1,0 +1,15 @@
+.git
+.venv
+.pytest_cache
+.runtime
+.env*
+.streamlit
+.vscode
+**/__pycache__
+**/*.pyc
+**/*.db
+docs
+tests
+postman
+data/evaluation
+scripts

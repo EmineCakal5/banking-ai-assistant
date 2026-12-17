@@ -1,0 +1,31 @@
+name: novabank-demo
+services:
+  api:
+    image: novabank-local:v1
+    build: .
+    environment:
+      NOVA_MODELS: ${NOVA_MODELS:-0}
+    ports:
+      - "127.0.0.1:18000:8000"
+    volumes:
+      - state:/state
+      - ./.runtime/models:/app/.runtime/models:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 15
+  ui:
+    image: novabank-local:v1
+    command: ["python", "-m", "streamlit", "run", "frontend/app.py", "--server.address=0.0.0.0", "--server.headless=true", "--browser.gatherUsageStats=false"]
+    ports:
+      - "127.0.0.1:18501:8501"
+    environment:
+      NOVA_URL: http://api:8000
+    volumes:
+      - state:/state:ro
+    depends_on:
+      api:
+        condition: service_healthy
+volumes:
+  state:

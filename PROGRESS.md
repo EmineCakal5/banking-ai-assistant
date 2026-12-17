@@ -2,9 +2,9 @@
 
 ## Current Phase
 
-Phase 1, Business Analysis. The [Project Charter](docs/business-analysis/01-project-charter.md)
-is at version 0.3, under review. No application code, installed
-project dependencies, selected model or measured pilot results exist.
+Version 1 local demonstration, Phase 11 delivery. The [Project Charter](docs/business-analysis/01-project-charter.md)
+is at version 1.0 for planning. Pilot authorization and human review remain
+pending. See [README.md](README.md) for setup. Emine handles commits and pushes.
 
 ## Completed Tasks
 
@@ -20,29 +20,48 @@ project dependencies, selected model or measured pilot results exist.
 - Recorded D-02 and distinguished the lost and stolen card examples.
 - Prepared a [simulated Customer Service interview](docs/business-analysis/customer-service-interview.md)
   with five responses and candidate requirements BR-001 through BR-004.
+- Drafted the [stakeholder analysis](docs/business-analysis/stakeholder-analysis.md)
+  with a power–interest matrix, review questions and a RACI matrix for D-03.
+- Recorded Emine's approval of the fictional responsibility assignments under D-03.
+- Phase 1. Recorded D-04, the BRD, process comparisons, use cases and
+  planned acceptance checks in [the specification](docs/business-analysis/04-specifications.md).
+- Phase 2. Prepared the proposed [backlog](docs/agile/backlog.md) and CSV.
+  No Jira account changes were made.
+- Phase 3. Documented the [architecture](docs/architecture/design.md), ER
+  model and [API contracts](docs/api/contracts.md).
+- Phases 4–5. Tested the isolated Python environment and local FastAPI
+  application. Generated per-profile keys and versioned SQLite records.
+- Phases 6–7. Ingested 12 Turkish procedures. Exercised lexical and local
+  ONNX ranking. Only authorized passages are eligible for selection.
+- Phases 8–9. Tested Streamlit chat, document browsing, aggregate charts
+  and the anonymous trial calculator using fabricated data.
+- Phase 10. Ran the [automated evaluation](docs/testing/evaluation.md).
+  [Employee acceptance scenarios](docs/testing/uat.md) remain pending.
+- Phase 11. Built the local Docker image and ran both Compose services.
+  Documented setup, demo scenarios and known limitations.
 
 ## In Progress Tasks
 
-- Define the first exercise's department and permitted synthetic sources.
+- Review the demo permission mapping before any employee exercise.
 - Validate the candidate needs and distinguish search difficulty from
   uncertainty about which document is authoritative.
-- Review D-03 and D-04 on ownership, permissions and resources.
 
 ## Pending Tasks
 
-- Review the charter with Emine before drafting the BRD.
-- Identify stakeholders, prepare elicitation questions and document the
-  current and proposed workflows. Mark simulated findings explicitly.
-- Derive requirements, use cases, stories, rules, acceptance criteria,
-  diagrams and links to planned tests. Review Phase 1 before Agile planning.
+- Validate stakeholder hypotheses separately from automated checks.
 
 ## Known Issues
 
 - No measured baseline, field interviews, named sponsor or pilot approval.
 - No numeric time threshold until baseline data is available. Neither
   30 seconds nor a 50% reduction has been adopted as an acceptance rule.
-- Pilot content, the source of employee permissions, document ownership and
-  the process for confirming the applicable version need definition.
+- The demo has shared role identities and synthetic permissions. It is
+  unsuitable for real employees or data without identity and privacy work.
+- Windows Application Control blocked native components in SQLAlchemy,
+  tokenizers and pandas. The tested paths use sqlite3, limited Python
+  tokenization and Plotly graph objects. No system policy was changed.
+- The lexical candidate filter may miss paraphrases. The model reorders
+  matching passages. It does not perform free-form generation.
 
 ## Test Results
 
@@ -54,25 +73,40 @@ project dependencies, selected model or measured pilot results exist.
 | Charter identifiers | Four unique risk IDs and four unique decision IDs | Both sets passed |
 | Time reduction from 240 seconds | 50% at 120 seconds and 87.5% at 30 seconds | Both calculations passed |
 | Interview exercise | Five questions, four candidate IDs with question references, valid links | All five questions covered, four distinct IDs and nine valid repository links |
+| Stakeholder analysis | One A and at least one R per activity, coverage of all four candidate requirements, valid links | All seven activities passed across nine roles, all four IDs covered and 13 links resolved in six files |
+| D-03 consistency | Agreed responsibilities in all three records, launch and time threshold pending | Charter v0.5, stakeholder analysis and progress log agree. Launch and threshold remain open |
+| Phase 1 | 15 BRD sections and planned coverage | 15 sections and 12 distinct test IDs checked |
+| Planning and design | 11 epic entries, 10 API operations | CSV parsed, 10 operations in OpenAPI |
+| Role access | 11 common documents and one Operations-only document | Service saw 11, Operations saw 12 |
+| Local UI | Source-backed response and reporting | Lost card answer, six metrics and four charts observed in AppTest |
+| API and regression | Pytest and expected status/source sets | 20 passed including replay of 15 Postman definitions. 66/66 cases matched in each mode |
+| BPMN | Unique IDs and valid internal references | XML parsed, 67 IDs and 106 references verified |
+| Docker Compose | UI health and API docs return 200, cross-container lookup returns NB-101 | All three passed using lexical mode |
 
-No software tests, user acceptance tests or KPI measurements have run.
+No employee acceptance tests or pilot measurements have run.
 
 ## Next Steps
 
-Use D-03 to identify who can confirm the current version and access rules.
-Review the interview hypotheses with the fictional procedure owner. Choose
-the department for the first manual exercise. Customer Service is proposed
-because the employee takes the call. Confirm permitted sources and prepare
-a separate answer key for each variant using synthetic procedures.
-Agree on participants and a time limit before collecting timings.
-Remain in Phase 1.
+Review the employee acceptance protocol, obtain trial-specific permissions,
+participants and time limits before collecting employee timings. Validate
+the V1 pilot before considering Phase 12. The 2026-12-17 instruction to
+proceed without waiting applies only to today's Version 1 work.
 
 ## Important Decisions
+
+- D-04. Emine accepted the fictional plan on 2026-12-17. Start with Customer
+  Service, use 10–15 documents and plan four weeks of evaluation after
+  development with 50 participants across two departments. Apply the charter
+  quality limits. No launch authorization was given.
 
 - D-01. Measure the manual baseline first. Set the pilot time threshold
   after reviewing the baseline and before assisted testing.
 - D-02. Emine selected lost or stolen card reports as the first pilot
   scenario. No transaction or card status change is in scope.
+- D-03. Emine approved the responsibility assignments. The executive sponsor
+  decides on pilot launch, the Card Operations Lead confirms content and the
+  Information Security Lead approves access rules. Specific permissions and
+  pilot launch remain pending.
 - Prioritize business analysis before implementation. Create files as needed.
 - Use a small synthetic corpus and keep the assistant informational.
 - Enforce document permissions in Version 1. Detailed role management
