@@ -7,6 +7,8 @@ against `f6e91e6`. The original roadmap reached the local V1 demonstration.
 The [Project Charter](docs/business-analysis/01-project-charter.md) remains
 at version 1.0 for planning. Pilot authorization and human review are pending.
 Emine handles commits and pushes. Wait for explicit approval before Phase 2.
+On 2026-12-17 Emine separately requested a frontend redesign. It is
+implemented and verified locally, uncommitted, awaiting Emine's review.
 
 ## Completed Tasks
 
@@ -45,6 +47,13 @@ Emine handles commits and pushes. Wait for explicit approval before Phase 2.
   repeated the baseline in both modes and documented 15 findings in the
   [technical audit](docs/review/technical-audit.md). The eight
   [GitHub issue drafts](docs/review/github-issues.md) are local only.
+- Frontend redesign (requested 2026-12-17). Split `frontend/app.py` into
+  components, views, services, utils and assets with a Streamlit theme in
+  `.streamlit/config.toml`. Added a sign-in screen, role-based sidebar,
+  six suggestion cards, cited answers with copy and feedback, a procedure
+  library, a reviewer dashboard with date periods and a read-only settings
+  page. The only backend change is an optional inclusive UTC `start`/`end`
+  filter on the four report routes. Docker now ships the theme file.
 
 ## In Progress Tasks
 
@@ -57,6 +66,12 @@ Emine handles commits and pushes. Wait for explicit approval before Phase 2.
 - Validate stakeholder hypotheses separately from automated checks.
 
 ## Known Issues
+
+- Frontend gaps, proposals only. No Değerlendirme page: evaluation results
+  are local files without an API (proposal `GET /evaluation/latest`). The
+  UI maps keys to profiles from keys.json because there is no `GET /me`.
+  The `/ask` call is synchronous, so loading shows one real stage. Documents
+  have no department field, so the library filters by access level.
 
 - No measured employee baseline, field interviews, named sponsor or pilot approval.
 - The automated source comparison ignores order. Reordering can change
@@ -94,11 +109,16 @@ Emine handles commits and pushes. Wait for explicit approval before Phase 2.
 | Audit rerun | 20 pytest tests and prior source checks in each mode | 20 passed. Three runs per mode each matched 66/66 cases and 48/48 citations |
 | [Audit baseline](docs/review/baseline.json) | Record in-process timing separately from employee KPIs | Mean 12.13 ms lexical, 95.48 ms model-enabled. 42 of 45 answers had one candidate per run |
 | Audit coverage | Measure existing pytest suite separately | 346/636 statements and 70/180 branches covered. Separate UI and model probes excluded |
+| Frontend redesign pytest | Previous 20 tests pass, new unit, consistency, retrieval and AppTest flows pass | 38 passed (20 previous, 1 report-period API test, 17 frontend tests) |
+| Frontend mutation check | Tests fail when reviewer gating, sign-out clearing or Markdown escaping is removed | All three mutations failed the tests. Files restored |
+| Browser run, Edge via Playwright | No horizontal overflow on four pages at 1920×1080, 1366×768, 768×1024 and 390×844, no console errors | 16 of 16 page checks without overflow after stacking dashboard charts at narrow widths. No console errors |
+| Docker image with theme | Image builds, API healthy, UI loads the theme and answers a suggestion | Separate tag and ports. Health ok, primaryColor #0F2744, NB-103 cited. The running demo stack was not touched |
 
 No employee acceptance tests or pilot measurements have run.
 
 ## Next Steps
 
+Emine reviews the frontend redesign and screenshots, then commits.
 Review the Phase 1 findings with Emine. RV-01 proposes an order-sensitive
 evaluation before comparing retrieval changes. No Phase 2 code has been
 started. Obtain trial permissions, participants and time limits before

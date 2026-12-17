@@ -90,6 +90,33 @@ def test_feedback_and_metrics(api, tmp_path):
             conn.execute("INSERT INTO feedback(interaction_id, rating) VALUES('unknown',1)")
 
 
+def test_report_period(api, tmp_path):
+    """Optional UTC date range on report routes. Omitting it keeps the all-time totals."""
+    answered = api("POST", "/ask", json={"question": "Kayıp kart"}).json()
+    api("POST", "/ask", json={"question": "Hava durumu nedir?"})
+    api("PUT", f"/feedback/{answered['interaction_id']}", json={"rating": 1})
+    with database(tmp_path / "nova.db") as conn:
+        conn.execute("UPDATE interactions SET created_at='2026-01-05 09:00:00' WHERE id=?",
+                     (answered["interaction_id"],))
+
+    def report(route, **params):
+        return api("GET", route, "reviewer", params=params)
+
+    january = report("/metrics", start="2026-01-01", end="2026-01-31").json()
+    assert january["total"] == january["answered"] == january["positive"] == 1
+    assert january["daily"] == {"2026-01-05": 1} and january["documents"] == {"NB-101": 1}
+    later = report("/metrics", start="2026-02-01").json()
+    assert later["total"] == later["unanswered"] == 1 and later["satisfaction"] is None
+    assert later["documents"] == {} and later["departments"] == {"Müşteri Hizmetleri": 1}
+    assert report("/analytics/categories", end="2026-01-31").json() == {"Kart": 1}
+    assert report("/analytics/unanswered", start="2026-02-01").json() == {"unanswered": 1}
+    assert report("/analytics/performance", end="2026-01-31").json()["samples"] == 1
+    assert report("/metrics").json()["total"] == 2
+    assert report("/metrics", start="2026-02-01", end="2026-01-01").status_code == 422
+    assert report("/metrics", start="17.12.2026").status_code == 422
+    assert api("GET", "/metrics", params={"start": "2026-01-01"}).status_code == 403
+
+
 def test_version_integrity(api, tmp_path):
     original = api("GET", "/documents/NB-101").json()
     question = {"question": "Kayıp kart"}

@@ -13,10 +13,16 @@ are UTC. Versions are positive integers. Examples show selected fields.
 | GET /documents/{id} | Employee | Business ID | 200 permitted document | Missing or denied ID 404 |
 | POST /documents | Publisher | See example below | 201 published version | Duplicate or older 409, reader 403 |
 | PUT /feedback/{id} | Owner | {"rating":1} | 200 current rating | Foreign ID 404, value outside −1 and 1 gives 422 |
-| GET /metrics | Reviewer | None | 200 totals, feedback and trends | Reader 403 |
-| GET /analytics/categories | Reviewer | None | 200 category counts | Reader 403 |
-| GET /analytics/unanswered | Reviewer | None | 200 unresolved counts | Reader 403 |
-| GET /analytics/performance | Reviewer | None | 200 latency and sample count | Reader 403 |
+| GET /metrics | Reviewer | Optional start, end | 200 totals, feedback and trends | Reader 403, start after end 422 |
+| GET /analytics/categories | Reviewer | Optional start, end | 200 category counts | Reader 403 |
+| GET /analytics/unanswered | Reviewer | Optional start, end | 200 unresolved counts | Reader 403 |
+| GET /analytics/performance | Reviewer | Optional start, end | 200 latency and sample count | Reader 403 |
+
+Report routes accept optional `start` and `end` query parameters as
+YYYY-MM-DD. Both bounds are inclusive UTC days of the interaction time.
+Omitting both keeps the all-time totals, for example
+`GET /metrics?start=2026-12-11&end=2026-12-17`. A non-ISO date or a start
+after the end returns 422.
 
 Publisher and reviewer identities may use shared employee features subject
 to document permissions. Restricted Operations material requires a matching

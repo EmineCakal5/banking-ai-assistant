@@ -12,6 +12,17 @@ transactions. Use synthetic inputs only.
 [Evaluation](docs/testing/evaluation.md) ·
 [UAT plan](docs/testing/uat.md)
 
+| Assistant | Answer with source |
+| --- | --- |
+| ![Assistant home with six procedure suggestions](docs/screenshots/assistant-home.png) | ![Answer with numbered steps, cited NB-101 version 1 and feedback controls](docs/screenshots/assistant-conversation.png) |
+| **Procedure library** | **Reviewer analytics** |
+| ![Procedure library with search, filters and cards](docs/screenshots/knowledge-base.png) | ![Analytics dashboard with KPIs and charts](docs/screenshots/analytics-dashboard.png) |
+
+Screens from a local lexical-mode run with synthetic questions. The
+[settings](docs/screenshots/settings.png) page shows profile, connection and
+search mode without revealing the key. Dashboard numbers are demo traffic,
+not pilot results.
+
 ## Start on Windows
 
 Use Python 3.14 from the repository root. On a fresh checkout in PowerShell:
@@ -36,21 +47,26 @@ models when present. Set `$env:NOVA_MODELS="0"` to force lexical mode.
 
 ### Five-minute walkthrough
 
-1. Select **Kayıp kart**. Inspect NB-101, version 1, and the quoted section.
+1. Choose **Demo profiliyle devam et** on the sign-in screen and select the
+   **Kayıp Kart** card. Expand NB-101, version 1, to read the quoted section.
 2. Ask **Kartım çalındı** for NB-102. Try **Kart** for clarification and
    **Döviz kuru ne kadar?** for the insufficient-evidence response.
 3. Rate a response. Change the vote and check that only one vote counts.
 4. Ask **Günlük mutabakat nerede?** in the default profile. Expect no
    steps. In the Operations profile the synthetic NB-112 is available.
-5. Open **Raporlar** with the reviewer key to see the dashboard. The
+5. Sign out, sign in with the reviewer key and open **Raporlar**. Switch
+   between Bugün, Son 7 Gün and Son 30 Gün. The
    publisher may upload a revised synthetic Markdown file in **Prosedürler**.
    Use a higher version and retain the header format in [NB-101](data/documents/NB-101.md).
 
 ### Local identities
 
 The API generates random per-profile keys on first start. The default
-profile is service. Copy one key locally and paste into the sidebar or
-Swagger's X-API-Key field. The command below replaces the clipboard.
+profile is service. Copy one key locally and paste it into the sign-in
+screen's **Erişim anahtarı** field or Swagger's X-API-Key field. The UI
+never displays a key after sign-in. Signing out clears the conversation.
+The sidebar shows Raporlar only to the reviewer. The API enforces the same
+rule independently. The command below replaces the clipboard.
 
 ```powershell
 (Get-Content .runtime/keys.json -Raw | ConvertFrom-Json).reviewer | Set-Clipboard

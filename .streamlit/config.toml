@@ -1,0 +1,37 @@
+# NovaBank UI theme. Colour values must match PALETTE in frontend/components/theme.py
+# (checked by tests/test_frontend.py). Streamlit reads this file from the working directory.
+
+[client]
+toolbarMode = "viewer"
+showErrorDetails = "type"
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#0F2744"
+backgroundColor = "#F5F7FA"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#172B4D"
+borderColor = "#E2E8F0"
+linkColor = "#0F766E"
+linkUnderline = false
+showWidgetBorder = true
+showSidebarBorder = true
+font = "Inter, 'Segoe UI', system-ui, -apple-system, sans-serif"
+headingFont = "Inter, 'Segoe UI', system-ui, -apple-system, sans-serif"
+headingFontWeights = [700, 650, 600, 600, 600, 600]
+baseFontSize = 15
+baseRadius = "12px"
+buttonRadius = "10px"
+greenColor = "#16A34A"
+orangeColor = "#D97706"
+redColor = "#DC2626"
+blueColor = "#0F766E"
+grayColor = "#64748B"
+chartCategoricalColors = ["#0D9488", "#0F2744", "#D97706", "#DC2626"]
+
+[theme.sidebar]
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F5F7FA"

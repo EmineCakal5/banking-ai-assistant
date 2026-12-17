@@ -3,7 +3,7 @@
 .pytest_cache
 .runtime
 .env*
-.streamlit
+.streamlit/secrets.toml
 .vscode
 **/__pycache__
 **/*.pyc
