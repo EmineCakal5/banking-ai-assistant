@@ -41,12 +41,24 @@ installation use requirements.txt and skip the model download. Start the
 existing installation with the last command only. Stop with Ctrl+C.
 
 Open [Streamlit](http://127.0.0.1:8501) and [Swagger](http://127.0.0.1:8000/docs).
-Check the API with `Invoke-RestMethod http://127.0.0.1:8000/health`.
-Expect status ok. The local launcher automatically uses both downloaded
-models when present. Set `$env:NOVA_MODELS="0"` to force lexical mode.
-The health response also shows whether each model is ready, missing or
-failing. Set `$env:NOVA_STRICT="1"` to get a 503 instead of a silent lexical
-fallback when a model fails, see [model failures](docs/api/contracts.md#model-failures-and-readiness).
+Check the API with
+`Invoke-RestMethod http://127.0.0.1:8000/health | ConvertTo-Json -Depth 4`.
+Expect `status` ok and `database` ready. The `models` part reports each model
+as ready, missing, malformed or failing. Models are optional, so their state
+never turns the health check red.
+
+### Settings
+
+Set these in PowerShell before `scripts/run.py`. They stay set for that window.
+
+| Variable | Values | Effect |
+| --- | --- | --- |
+| `NOVA_MODELS` | `1`, `0` | Rank candidates with E5 and SmolLM2. The launcher uses `1` when the model files exist |
+| `NOVA_RETRIEVAL` | `lexical` (default), `semantic`, `hybrid` | Candidate search strategy. The two new ones are experimental and need the E5 files, see [the comparison](docs/testing/evaluation.md#semantic-and-hybrid-retrieval--rv-02--2026-12-17) |
+| `NOVA_STRICT` | `1`, unset | On a model failure return 503 instead of falling back to lexical results, see [model failures](docs/api/contracts.md#model-failures-and-readiness) |
+| `NOVA_HOME` | a folder | Where keys and the database live. Default `.runtime` |
+
+Reset with `Remove-Item Env:NOVA_MODELS, Env:NOVA_RETRIEVAL, Env:NOVA_STRICT`.
 
 ### Five-minute walkthrough
 
@@ -89,6 +101,10 @@ Each new directory gets its own keys and database. Model files stay under
   SQLite rows. A short curated section is the retrieval unit.
 - Turkish spelling normalization and keyword matches gate eligibility.
   Unknown paraphrases can be missed. Similarity never grants access.
+- The experimental `hybrid` strategy keeps every keyword result and uses E5
+  similarity only when no keyword matches, and never in place of a request
+  for clarification. `semantic` uses E5 alone. Both search only the rows the
+  profile may see. Neither is the default, see the results below.
 - Optional CPU inference ranks candidates using
   [multilingual E5](https://huggingface.co/Xenova/multilingual-e5-small).
   [SmolLM2](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct)
@@ -101,9 +117,32 @@ Each new directory gets its own keys and database. Model files stay under
   The compact Python tokenizers cover the pilot inputs. For E5 they matched
   the reference `tokenizers` library on all 102 evaluation texts. The
   SmolLM2 tokenizer has not been compared.
+- A model failure never becomes a server error. In the default demo mode
+  the answer falls back to keyword results and is labelled as such. In
+  strict mode the API returns 503 and stores nothing. Diagnostics carry a
+  reason code but never a file path, question or key.
 - Votes and structured interaction data persist. Questions remain in the
   current chat session, outside the analytics tables. Input filters catch
   common patterns and cannot guarantee removal of all personal data.
+
+## Evaluation results
+
+Measured on 2026-12-17 with synthetic data written by the project, see
+[evaluation](docs/testing/evaluation.md). These are development results.
+No blind test set, employee pilot or UAT exists.
+
+| Measure | Keyword | Keyword + models | Semantic | Hybrid |
+| --- | ---: | ---: | ---: | ---: |
+| 66 regression cases passed | 66 | 66 | 57 | 66 |
+| Wrong answers to questions that need a refusal | 0 | 0 | 5 | 0 |
+| 11 paraphrases without keywords found | 0 | 0 | 2 | 2 |
+| Main source first, 8 two-source cases (Hit@1) | 0.25 | 0.50 | 0.125 | 0.125 |
+| Mean in-process request, ms | 18 | 144 | 24 | 21 |
+
+Keyword search stays the default. Hybrid keeps every regression result but
+gains only two self-written cases, at a threshold chosen on the same data.
+Keyword search lists multiple sources in document-number order, so the main
+source comes first in only 2 of 8 priority cases.
 
 ## Verification
 
@@ -111,24 +150,30 @@ Each new directory gets its own keys and database. Model files stay under
 .\.venv\Scripts\python.exe -m pytest -q
 $env:NOVA_MODELS="0"
 .\.venv\Scripts\python.exe -m scripts.evaluate
-$env:NOVA_MODELS="1"
+$env:NOVA_MODELS="1"; $env:NOVA_STRICT="1"
 .\.venv\Scripts\python.exe -m scripts.evaluate
+Remove-Item Env:NOVA_STRICT
+.\.venv\Scripts\python.exe -m scripts.compare
 .\.venv\Scripts\python.exe scripts/trials.py data/evaluation/rehearsal.csv
 ```
 
-To compare retrieval strategies on the same frozen sets run
-`.\.venv\Scripts\python.exe -m scripts.compare`. It writes a dated report
-under .runtime/comparisons. `$env:NOVA_RETRIEVAL` chooses `lexical` (default),
-`semantic` or `hybrid` for the API. The new strategies need the E5 files and
-fall back to lexical results without them.
+Expected: 67 tests pass. Each evaluation prints 66 passed regression cases
+and exits with code 0. Run from the repository root:
+[pytest.ini](pytest.ini) keeps temporary test folders and the cache under
+`.runtime`. Model commands need the downloaded files.
 
-Run model mode after downloading the model files. Check the mode counts,
-case outcomes and citations in .runtime/evaluation-models.json. Each run also
-reports rank measures for the [ranking cases](data/evaluation/ranking.json)
-and keeps a dated copy under .runtime/evaluations. Cited answers must also
-contain the frozen [facts](data/evaluation/facts.json). Add `--final` to run the
-held-out set once it exists. The CSV
-is a fabricated calculation example. No employee pilot or UAT has occurred.
+- `scripts.evaluate` checks status, sources, verbatim citations, required
+  [facts](data/evaluation/facts.json) and access markers per case. It also
+  reports rank measures for the [ranking cases](data/evaluation/ranking.json).
+  Each run is kept under `.runtime/evaluations` with time, Git revision and
+  mode. In model mode a single fallback fails the run and names the case.
+- `scripts.compare` runs four configurations on the regression, ranking and
+  [paraphrase](data/evaluation/paraphrase.json) sets. It records a data
+  fingerprint under `.runtime/comparisons`. Its exit code does not depend on
+  which strategy wins.
+- `--final` runs a held-out `data/evaluation/final.json`. That file was not
+  created (decision D-07 in [progress](PROGRESS.md)).
+- The trials CSV is a fabricated calculation example.
 
 Import the [Postman collection](postman/NovaBank.postman_collection.json)
 using an isolated fresh demo database. Set the service, reviewer and publisher
@@ -149,7 +194,8 @@ docker compose ps
 Stop later with `docker compose down`. While running, open [UI](http://127.0.0.1:18501) and
 [API](http://127.0.0.1:18000/docs). The named volume persists its own demo
 state. For local model mode download files on the host and set NOVA_MODELS
-to 1 before starting Compose. The UI reads the service key from the shared
+to 1 before starting Compose. Compose passes only NOVA_MODELS to the
+container, so the container always uses the default strategy and demo mode. The UI reads the service key from the shared
 read-only state volume. Retrieve a reviewer key privately with
 `(docker compose exec -T api cat /state/keys.json | ConvertFrom-Json).reviewer | Set-Clipboard`.
 
@@ -157,4 +203,7 @@ read-only state volume. Retrieve a reviewer key privately with
 
 The [backlog](docs/agile/backlog.md) includes a proposed Jira import.
 [Progress](PROGRESS.md) separates observed checks from assumptions and
-remaining work. The multi-agent platform is deferred until V1 is validated.
+remaining work. The [audit](docs/review/technical-audit.md) lists known
+limitations. Its [issue drafts](docs/review/github-issues.md) record which
+improvements were made (RV-01, RV-02, RV-06) and which were left out of scope.
+The multi-agent platform is deferred until V1 is validated.
