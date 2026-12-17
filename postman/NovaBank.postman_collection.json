@@ -1,0 +1,407 @@
+{
+  "info": {
+    "name": "NovaBank V1 | Fresh local demo only",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Use a fresh isolated database. This run publishes NB-901 and saves a demonstration rating. Set service, reviewer and publisher keys in a private environment."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ask",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/ask",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{service}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"question\":\"Kartımı kaybettim\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"interaction\", pm.response.json().interaction_id);",
+              "pm.test(\"Lost card evidence\", () => pm.expect(pm.response.json().sources[0].document_id).to.eql(\"NB-101\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/documents",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{service}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/documents/NB-101",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{service}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Publish sample once",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/documents",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{publisher}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"document_id\":\"NB-901\",\"title\":\"Deneme Talimatı\",\"version\":1,\"section\":\"1\",\"category\":\"Deneme\",\"access_level\":\"internal\",\"effective_date\":\"2026-01-01\",\"keywords\":[\"deneme talimatı\"],\"text\":\"Bu içerik yalnızca kurgu test içindir.\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Duplicate",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/documents",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{publisher}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"document_id\":\"NB-901\",\"title\":\"Deneme Talimatı\",\"version\":1,\"section\":\"1\",\"category\":\"Deneme\",\"access_level\":\"internal\",\"effective_date\":\"2026-01-01\",\"keywords\":[\"deneme talimatı\"],\"text\":\"Bu içerik yalnızca kurgu test içindir.\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rate",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/feedback/{{interaction}}",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{service}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"rating\":1}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "metrics",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/metrics",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{reviewer}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "analytics/categories",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/analytics/categories",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{reviewer}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "analytics/unanswered",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/analytics/unanswered",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{reviewer}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "analytics/performance",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/analytics/performance",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{reviewer}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hide restricted",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/documents/NB-112",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{service}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing identity",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/documents",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject sensitive",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/ask",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{service}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"question\":\"Şifrem 1234\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Deny metrics",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/metrics",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{service}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

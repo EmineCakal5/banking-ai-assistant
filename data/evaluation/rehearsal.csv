@@ -1,0 +1,5 @@
+participant,department,variant,edition,mode,seconds,outcome
+DEMO01,Service,loss,v1,manual,180,correct
+DEMO01,Service,loss,v1,assisted,90,correct
+DEMO02,Service,loss,v1,manual,300,timeout
+DEMO02,Service,loss,v1,assisted,100,incorrect
